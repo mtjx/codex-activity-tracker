@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Codex Tracker</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">CT</div>
+        <div>
+          <h1>Codex Tracker</h1>
+          <p>本地行为记录</p>
+        </div>
+      </div>
+
+      <form class="panel" id="scan-form">
+        <label>项目路径</label>
+        <input name="path" value="{{ default_project }}" placeholder="F:\项目目录" />
+        <button type="submit">扫描项目</button>
+      </form>
+
+      <form class="panel" action="/api/events" method="post">
+        <label>手动记录</label>
+        <input name="title" required placeholder="任务标题" />
+        <textarea name="summary" rows="4" placeholder="任务摘要"></textarea>
+        <input name="project_path" placeholder="项目路径，可选" />
+        <button type="submit">保存记录</button>
+      </form>
+
+      <button id="import-codex" class="secondary">导入 Codex 会话</button>
+      <div id="stats" class="stats"></div>
+    </aside>
+
+    <main class="main">
+      <header class="toolbar">
+        <div class="month-nav">
+          <button id="prev-month" class="icon-button" title="上个月" type="button">‹</button>
+          <div>
+            <div id="month-title" class="month-title"></div>
+            <div id="month-subtitle" class="month-subtitle"></div>
+          </div>
+          <button id="next-month" class="icon-button" title="下个月" type="button">›</button>
+        </div>
+        <input id="search" placeholder="搜索任务、摘要、命令或文件路径" />
+        <select id="source">
+          <option value="">全部来源</option>
+          <option value="codex">Codex</option>
+          <option value="project">项目扫描</option>
+          <option value="manual">手动记录</option>
+        </select>
+        <button id="refresh" class="secondary">刷新</button>
+      </header>
+
+      <section class="calendar-shell">
+        <div class="calendar-panel">
+          <div id="weekday-row" class="weekday-row"></div>
+          <div id="calendar" class="calendar-grid"></div>
+        </div>
+        <aside class="day-panel">
+          <div class="day-panel-head">
+            <h2 id="selected-date-title">选择日期</h2>
+            <p id="selected-date-subtitle">查看当天任务详情</p>
+          </div>
+          <div id="day-events" class="day-events"></div>
+        </aside>
+      </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

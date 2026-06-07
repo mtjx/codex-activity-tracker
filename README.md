@@ -15,6 +15,8 @@ python -m codex_tracker.app
 http://127.0.0.1:8765
 ```
 
+也可以双击项目根目录下的 `Codex Tracker.cmd` 打开桌面启动器。
+
 ## 当前能力
 
 - 导入 `C:\Users\<你>\.codex\sessions` 下的 Codex 会话 JSONL 文件
@@ -38,6 +40,9 @@ python -m codex_tracker.cli import-codex
 
 # 扫描当前项目
 python -m codex_tracker.cli scan-project .
+
+# 安装桌面快捷方式
+powershell -ExecutionPolicy Bypass -File scripts\install_desktop_shortcut.ps1
 ```
 
 ## 说明

@@ -1,12 +1,12 @@
 from __future__ import annotations
 
+import os
 import socket
 import subprocess
 import sys
 import time
 import webbrowser
-from pathlib import Path
-from tkinter import BOTH, LEFT, X, Button, Frame, Label, Tk, messagebox
+from tkinter import LEFT, X, Button, Frame, Label, Tk, messagebox
 
 from .config import settings
 
@@ -18,6 +18,80 @@ def is_server_running() -> bool:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
         sock.settimeout(0.4)
         return sock.connect_ex((settings.host, settings.port)) == 0
+
+
+def listening_pids() -> set[int]:
+    if sys.platform != "win32":
+        return set()
+
+    result = subprocess.run(
+        ["netstat", "-ano", "-p", "tcp"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        creationflags=subprocess.CREATE_NO_WINDOW,
+    )
+    pids: set[int] = set()
+    port_suffix = f":{settings.port}"
+    for line in result.stdout.splitlines():
+        parts = line.split()
+        if len(parts) < 5:
+            continue
+        local_address, state, pid_text = parts[1], parts[3], parts[4]
+        if state.upper() != "LISTENING" or not local_address.endswith(port_suffix):
+            continue
+        try:
+            pids.add(int(pid_text))
+        except ValueError:
+            continue
+    return pids
+
+
+def process_command_line(pid: int) -> str:
+    if sys.platform != "win32":
+        return ""
+    command = [
+        "powershell",
+        "-NoProfile",
+        "-Command",
+        (
+            "Get-CimInstance Win32_Process "
+            f"-Filter \"ProcessId={pid}\" | "
+            "Select-Object -ExpandProperty CommandLine"
+        ),
+    ]
+    result = subprocess.run(
+        command,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        creationflags=subprocess.CREATE_NO_WINDOW,
+        timeout=5,
+    )
+    return result.stdout.strip()
+
+
+def is_codex_tracker_process(pid: int) -> bool:
+    command_line = process_command_line(pid).lower()
+    if not command_line:
+        return False
+    return "codex_tracker.app" in command_line or "codex_tracker\\app.py" in command_line
+
+
+def kill_pid_tree(pid: int) -> bool:
+    if sys.platform != "win32":
+        return False
+    result = subprocess.run(
+        ["taskkill", "/PID", str(pid), "/T", "/F"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        creationflags=subprocess.CREATE_NO_WINDOW,
+    )
+    return result.returncode == 0
 
 
 class DesktopApp:
@@ -93,13 +167,31 @@ class DesktopApp:
             return
         webbrowser.open(f"{BASE_URL}{path}")
 
-    def on_close(self) -> None:
+    def stop_server(self) -> None:
+        stopped_pids: set[int] = set()
         if self.process and self.process.poll() is None:
             self.process.terminate()
             try:
                 self.process.wait(timeout=3)
             except subprocess.TimeoutExpired:
                 self.process.kill()
+            stopped_pids.add(self.process.pid)
+
+        for pid in listening_pids():
+            if pid in stopped_pids or pid == os.getpid():
+                continue
+            if is_codex_tracker_process(pid):
+                kill_pid_tree(pid)
+
+    def on_close(self) -> None:
+        self.status.config(text="正在停止本地服务...")
+        self.root.update_idletasks()
+        self.stop_server()
+        if is_server_running():
+            messagebox.showwarning(
+                "Codex Tracker",
+                "端口仍被占用，但占用进程不像 Codex Tracker，已跳过强制结束。",
+            )
         self.root.destroy()
 
     def run(self) -> None:

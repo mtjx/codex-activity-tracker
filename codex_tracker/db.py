@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import sqlite3
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta, timezone
@@ -85,6 +86,17 @@ def row_to_dict(row: sqlite3.Row) -> dict[str, Any]:
             item["payload"] = {}
     item.pop("payload_json", None)
     return item
+
+
+def project_id_for_path(project_path: str) -> str:
+    normalized = project_path.strip().lower().replace("\\", "/")
+    return hashlib.sha1(normalized.encode("utf-8")).hexdigest()[:16]
+
+
+def project_name_for_path(project_path: str) -> str:
+    normalized = project_path.rstrip("\\/")
+    name = Path(normalized).name
+    return name or normalized
 
 
 def upsert_event(
@@ -249,6 +261,66 @@ def calendar_events(
         "month": month,
         "days": sorted(days.values(), key=lambda item: item["date"]),
     }
+
+
+def list_projects(q: str = "") -> list[dict[str, Any]]:
+    clauses = ["project_path is not null", "project_path != ''"]
+    args: list[Any] = []
+    if q:
+        clauses.append("(project_path like ? or title like ? or summary like ?)")
+        like = f"%{q}%"
+        args.extend([like, like, like])
+    where = " and ".join(clauses)
+    with session() as con:
+        rows = con.execute(
+            f"""
+            select
+                project_path,
+                count(*) as event_count,
+                sum(case when source = 'codex' then 1 else 0 end) as codex_count,
+                sum(case when source = 'project' then 1 else 0 end) as scan_count,
+                sum(case when source = 'manual' then 1 else 0 end) as manual_count,
+                min(coalesce(started_at, created_at)) as first_seen_at,
+                max(coalesce(started_at, created_at)) as last_seen_at
+            from events
+            where {where}
+            group by project_path
+            order by last_seen_at desc
+            """,
+            args,
+        ).fetchall()
+        projects: list[dict[str, Any]] = []
+        for row in rows:
+            latest = con.execute(
+                """
+                select title, summary, source, event_type, coalesce(started_at, created_at) as time
+                from events
+                where project_path = ?
+                order by coalesce(started_at, created_at) desc
+                limit 1
+                """,
+                (row["project_path"],),
+            ).fetchone()
+            project = dict(row)
+            project["id"] = project_id_for_path(project["project_path"])
+            project["name"] = project_name_for_path(project["project_path"])
+            project["latest_event"] = dict(latest) if latest else None
+            projects.append(project)
+    return projects
+
+
+def get_project(project_id: str) -> dict[str, Any] | None:
+    for project in list_projects():
+        if project["id"] == project_id:
+            return project
+    return None
+
+
+def project_events(project_id: str, limit: int = 500) -> list[dict[str, Any]]:
+    project = get_project(project_id)
+    if not project:
+        return []
+    return list_events(project_path=project["project_path"], limit=limit)
 
 
 def stats() -> dict[str, Any]:

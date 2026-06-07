@@ -126,6 +126,23 @@ button:hover {
   color: white;
 }
 
+.nav-link {
+  width: 100%;
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 10px 12px;
+  color: var(--accent);
+  text-align: center;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.nav-link:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
 .main {
   min-width: 0;
   padding: 20px 28px;
@@ -423,6 +440,191 @@ summary {
 
 .empty.compact {
   padding: 24px 12px;
+}
+
+.projects-page {
+  grid-template-columns: 360px minmax(0, 1fr);
+}
+
+.project-list {
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  gap: 10px;
+}
+
+.project-item {
+  border: 1px solid var(--line);
+  background: white;
+  color: var(--text);
+  border-radius: 8px;
+  padding: 12px;
+  text-align: left;
+  display: grid;
+  gap: 6px;
+}
+
+.project-item:hover,
+.project-item.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.project-item-title {
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.project-item-path,
+.project-item-latest {
+  color: var(--muted);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.project-detail {
+  display: grid;
+  gap: 18px;
+}
+
+.project-hero,
+.current-state,
+.section-title {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.project-hero {
+  padding: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+}
+
+.eyebrow {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.project-hero h2 {
+  margin-top: 4px;
+  font-size: 24px;
+}
+
+#project-path {
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+
+.project-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(92px, 1fr));
+  gap: 10px;
+}
+
+.project-metrics div {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  background: var(--panel-soft);
+}
+
+.project-metrics span {
+  display: block;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.project-metrics label,
+.state-grid label {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.current-state {
+  padding: 16px;
+}
+
+.current-state h3 {
+  margin-bottom: 12px;
+}
+
+.state-box {
+  color: var(--text);
+}
+
+.state-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.state-grid div {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  background: var(--panel-soft);
+}
+
+.state-grid strong {
+  display: block;
+  margin-top: 5px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.state-summary {
+  margin-top: 12px;
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+.section-title {
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+
+.project-timeline {
+  margin-top: 12px;
+  display: grid;
+  gap: 12px;
+}
+
+.progress-item {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.progress-time {
+  color: var(--muted);
+  font-size: 13px;
+  padding-top: 14px;
+  text-align: right;
+}
+
+.progress-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px;
 }
 
 @media (max-width: 1180px) {

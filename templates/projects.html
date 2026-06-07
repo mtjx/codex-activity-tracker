@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Projects - Codex Tracker</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body class="projects-page">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">CT</div>
+        <div>
+          <h1>项目档案</h1>
+          <p>按项目追踪 Codex 进展</p>
+        </div>
+      </div>
+      <a class="nav-link" href="/">日历页面</a>
+      <div class="panel">
+        <label>搜索项目</label>
+        <input id="project-search" placeholder="项目路径、任务标题或摘要" />
+      </div>
+      <div id="project-stats" class="stats"></div>
+      <div id="project-list" class="project-list"></div>
+    </aside>
+
+    <main class="main">
+      <section class="project-detail">
+        <header class="project-hero">
+          <div>
+            <p class="eyebrow">当前项目</p>
+            <h2 id="project-title">选择一个项目</h2>
+            <p id="project-path">从左侧项目列表查看历史任务进展</p>
+          </div>
+          <div class="project-metrics">
+            <div>
+              <span id="metric-events">0</span>
+              <label>总记录</label>
+            </div>
+            <div>
+              <span id="metric-codex">0</span>
+              <label>Codex 对话</label>
+            </div>
+            <div>
+              <span id="metric-scans">0</span>
+              <label>项目扫描</label>
+            </div>
+          </div>
+        </header>
+
+        <section class="current-state">
+          <h3>当前情况</h3>
+          <div id="current-state" class="state-box">暂无项目数据</div>
+        </section>
+
+        <section>
+          <div class="section-title">
+            <h3>历史任务进展</h3>
+            <p id="timeline-count"></p>
+          </div>
+          <div id="project-timeline" class="project-timeline"></div>
+        </section>
+      </section>
+    </main>
+
+    <script src="/static/projects.js"></script>
+  </body>
+</html>

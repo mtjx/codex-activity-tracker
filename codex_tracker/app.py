@@ -11,7 +11,16 @@ from starlette.requests import Request
 
 from .codex_importer import import_codex_sessions
 from .config import settings
-from .db import calendar_events, init_db, list_events, stats, upsert_event
+from .db import (
+    calendar_events,
+    get_project,
+    init_db,
+    list_events,
+    list_projects,
+    project_events,
+    stats,
+    upsert_event,
+)
 from .project_scanner import scan_project
 
 
@@ -32,6 +41,11 @@ def index(request: Request) -> HTMLResponse:
         "index.html",
         {"default_project": str(settings.default_project)},
     )
+
+
+@app.get("/projects", response_class=HTMLResponse)
+def projects_page(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(request, "projects.html", {})
 
 
 @app.get("/api/events")
@@ -61,6 +75,20 @@ def api_calendar(
     source: str = "",
 ) -> dict[str, object]:
     return calendar_events(year=year, month=month, q=q, source=source)
+
+
+@app.get("/api/projects")
+def api_projects(q: str = "") -> dict[str, object]:
+    projects = list_projects(q=q)
+    return {"project_count": len(projects), "projects": projects}
+
+
+@app.get("/api/projects/{project_id}")
+def api_project(project_id: str) -> dict[str, object]:
+    project = get_project(project_id)
+    if project is None:
+        return {"project": None, "events": []}
+    return {"project": project, "events": project_events(project_id)}
 
 
 @app.get("/api/stats")
